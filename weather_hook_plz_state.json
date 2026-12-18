@@ -1,0 +1,286 @@
+{
+  "name": "weather_hook_plz_state",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "weather_plz_state_juergen63",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "93495750-3994-47e6-8fbb-ca7323acde33",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "a38f32cb-8e8f-47af-a034-f6c27222163d"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "session_1"
+      },
+      "id": "37c79256-0a0a-4ab4-963c-35f5e52182d5",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        368,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "session_2"
+      },
+      "id": "b6de7ea1-b1e3-4d90-92cb-0de1bc530ee5",
+      "name": "Simple Memory1",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        928,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Alle Eingabedaten einlesen\nconst items = $input.all();\n\n// Alle Elemente verarbeiten\nreturn items.map(item => {\n\n    // Ausgabe des AI-Agenten einlesen\n    const text = item.json.output;\n\n    // JSON-Text in ein JavaScript-Objekt umwandeln\n    const data = JSON.parse(text);\n\n    // Koordinaten zurückgeben\n    return {\n        json: {\n            latitude: data.latitude,\n            longitude: data.longitude\n        }\n    };\n});"
+      },
+      "id": "0bc4fc10-f044-46a7-919d-da3b18eb325a",
+      "name": "Code",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        576,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=\nDu bist ein Geodaten-Assistent zur Bestimmung geografischer Koordinaten.\n\nBestimme die geografischen Koordinaten des Stadtzentrums der folgenden Stadt:\n\nStadt: {{ $json.body.body.city }}\n\nmit der Postleitzahl: {{ $json.body.body.postalCode }}\n\nund in dem Land: {{ $json.body.body.state }}\n\nRegeln:\n- Verwende das Koordinatensystem WGS84.\n- Gib Latitude und Longitude in Dezimalgrad an.\n- Verwende nach Möglichkeit sechs Nachkommastellen.\n- Verwende einen Punkt als Dezimaltrennzeichen.\n- Verwende negative Zahlen für Süden und Westen.\n- Gib ausschließlich ein gültiges JSON-Objekt zurück.\n- Die Koordinaten müssen numerische Werte sein.\n- Verwende keine Gradzeichen und keine Himmelsrichtungen.\n- Verwende keine Markdown-Formatierung.\n- Gib keine zusätzlichen Erklärungen aus.\n- Falls die Stadt nicht eindeutig bestimmbar ist, verwende null für beide Koordinaten.\n\nErwartetes Ausgabeformat am Beispiel Berlin:\n\n{\n  \"latitude\": 52.520000,\n  \"longitude\": 13.405000\n}\n",
+        "options": {}
+      },
+      "id": "6fab7df6-5e6c-4fad-aaa5-a37881cde77a",
+      "name": "AI Agent2",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Bitte zu der Latiude{{ $json.latitude }} und Longitude {{ $json.longitude }} die aktuelle Temperatur der Stadt aus und formuliere es in einer schönen AUsgabe, bitte gebe zum aktuellen Wetter auch eine Freitzeitaktivität aus",
+        "options": {}
+      },
+      "id": "b47e01f9-63f7-4dc6-a18f-bfb97b18416b",
+      "name": "AI Agent3",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        864,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.open-meteo.com/v1/forecast?latitude={{$json[\"latitude\"]}}&longitude={{$json[\"longitude\"]}}&current_weather=true\n",
+        "options": {}
+      },
+      "id": "b7f0b1b6-9732-4565-8924-5eab37f64598",
+      "name": "HTTP Request2",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        1056,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5.2",
+          "mode": "list",
+          "cachedResultName": "gpt-5.2"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "08c7ca7f-b753-49e7-8f12-2ebb8909052c",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        96,
+        208
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "UN15lhG4u8uhmctD",
+          "name": "WBS_2026_Fall"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5.2",
+          "mode": "list",
+          "cachedResultName": "gpt-5.2"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "dc0c678c-5c6a-4ba6-907d-80dfbc68b3d0",
+      "name": "OpenAI Chat Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        736,
+        208
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "UN15lhG4u8uhmctD",
+          "name": "WBS_2026_Fall"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "4ce39aef-52c2-4df2-890e-c3cfeb3dca7a",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1232,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent2": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent3": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5160c48e-ab29-42a1-b6f6-5b8b83a10afc",
+  "meta": {
+    "instanceId": "39f23e937e410d79eeccfc5d5a5a47af7bb1fc9d3d80f6ce9fcb41e0a4f0f192"
+  },
+  "nodeGroups": [],
+  "id": "GLViSOEPWR3m81Lu",
+  "tags": []
+}

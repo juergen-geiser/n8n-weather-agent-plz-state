@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Wetter Chatbot</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 20px;
+            line-height: 1.6;
+            background-color: #f7f7f7;
+        }
+
+        h2 {
+            margin-bottom: 25px;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        #responseBox {
+            margin-top: 15px;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #dddddd;
+
+            /* Wichtig für Zeilenumbrüche */
+            white-space: pre-wrap;
+
+            font-family: Arial, sans-serif;
+            font-size: 16px;
+            line-height: 1.7;
+        }
+
+    </style>
+</head>
+
+
+<body>
+
+    <h2>🌤 Wetter für eine Stadt abfragen</h2>
+
+
+    <form id="weatherForm">
+
+        <label for="city">
+            Stadt eingeben:
+        </label>
+
+        <br>
+
+        <input
+            type="text"
+            id="city"
+            placeholder="Berlin, Düsseldorf, Zürich, Wien..."
+            required
+        >
+
+        <br><br>
+
+        <label for="postalCode">Postleitzahl eingeben:</label>
+        <br>
+        <input
+            type="text"
+            id="postalCode"
+            placeholder="z. B. 10115"
+            autocomplete="postal-code"
+            required
+        >
+
+        <br><br>
+
+        <label for="state">Staat / Land eingeben:</label>
+        <br>
+        <input
+            type="text"
+            id="state"
+            placeholder="z. B. Deutschland"
+            autocomplete="country-name"
+            required
+        >
+
+        <button type="submit">
+            Wetter abfragen
+        </button>
+
+    </form>
+
+
+    <h3>Antwort:</h3>
+
+    <div id="responseBox">
+        Bitte Stadt eingeben und auf „Wetter abfragen“ klicken.
+    </div>
+
+
+    <script>
+
+        document
+            .getElementById("weatherForm")
+            .addEventListener(
+                "submit",
+                async function(event) {
+
+                    // ----------------------------------------
+                    // Normales Absenden des Formulars verhindern
+                    // ----------------------------------------
+
+                    event.preventDefault();
+
+
+                    // ----------------------------------------
+                    // Eingabe auslesen
+                    // ----------------------------------------
+
+                    const city =
+                        document
+                            .getElementById("city")
+                            .value
+                            .trim();
+
+
+                    const postalCode =
+                        document
+                            .getElementById("postalCode")
+                            .value
+                            .trim();
+
+                    const state =
+                        document
+                            .getElementById("state")
+                            .value
+                            .trim();
+
+                    const responseBox =
+                        document.getElementById("responseBox");
+
+
+                    // ----------------------------------------
+                    // Prüfen, ob eine Stadt eingegeben wurde
+                    // ----------------------------------------
+
+                    if (!city || !postalCode || !state) {
+
+                        responseBox.textContent =
+                            "Bitte Stadt, Postleitzahl und Staat eingeben.";
+
+                        return;
+                    }
+
+
+                    // ----------------------------------------
+                    // Ladehinweis
+                    // ----------------------------------------
+
+                    responseBox.textContent =
+                        "Wetterdaten werden geladen ...";
+
+
+                    // ----------------------------------------
+                    // Daten für n8n vorbereiten
+                    // ----------------------------------------
+
+                    const payload = {
+
+                        body: {
+
+                            city: city,
+                            postalCode: postalCode,
+                            state: state
+
+                        }
+
+                    };
+
+
+                    try {
+
+                        // ----------------------------------------
+                        // Webhook aufrufen
+                        // ----------------------------------------
+
+                        const res = await fetch(
+                            "https://appwbs.app.n8n.cloud/webhook-test/weather_plz_state_juergen63",
+                            {
+                                method: "POST",
+
+                                headers: {
+                                    "Content-Type": "application/json"
+                                },
+
+                                body: JSON.stringify(payload)
+                            }
+                        );
+
+
+                        // ----------------------------------------
+                        // Prüfen, ob HTTP-Aufruf erfolgreich war
+                        // ----------------------------------------
+
+                        if (!res.ok) {
+
+                            throw new Error(
+                                "HTTP-Fehler: " + res.status
+                            );
+
+                        }
+
+
+                        // ----------------------------------------
+                        // JSON-Antwort lesen
+                        // ----------------------------------------
+
+                        const data = await res.json();
+
+
+                        console.log(
+                            "Antwort von n8n:",
+                            data
+                        );
+
+
+                        // ----------------------------------------
+                        // Nur das Feld "output" anzeigen
+                        // ----------------------------------------
+
+                        if (data.output) {
+
+                            responseBox.textContent =
+                                data.output;
+
+                        } else {
+
+                            responseBox.textContent =
+                                "Keine Wetterinformationen erhalten.";
+
+                        }
+
+
+                    } catch (error) {
+
+                        // ----------------------------------------
+                        // Fehler anzeigen
+                        // ----------------------------------------
+
+                        responseBox.textContent =
+                            "Fehler beim Abrufen der Daten:\n\n" +
+                            error.message;
+
+                    }
+
+                }
+            );
+
+    </script>
+
+</body>
+
+</html>
